@@ -3,6 +3,7 @@
 #include "BaB.h"
 #include <math.h>
 #include<string.h>
+#include "main.h"
 #define M(i, j) matriz[(i) * n + (j)]
 
 
@@ -196,4 +197,284 @@ double branchAndBoundCaminhao(double **custo, int n, int *melhorRota)
     free(b.visitado);
     free(b.rota);
     return b.erroMemoria ? INFINITY : b.melhorCusto;
+}
+
+int verificarDronesDisponiveis(
+    double *tempoDrones,
+    int numDrones,
+    int qtdNecessaria,
+    double instanteAtual
+)
+{
+    int contador = 0;
+
+    for(int i = 0; i < numDrones; i++)
+    {
+        if(tempoDrones[i] <= instanteAtual)
+        {
+            contador++;
+        }
+    }
+
+    return contador >= qtdNecessaria;
+}
+
+double encontrarInicioMissao(
+    double *tempoDrones,
+    int numDrones,
+    int qtdNecessaria
+)
+{
+    double menorInicio = INFINITY;
+
+    for(int i = 0; i < numDrones; i++)
+    {
+        double instante = tempoDrones[i];
+
+        if(verificarDronesDisponiveis(
+            tempoDrones,
+            numDrones,
+            qtdNecessaria,
+            instante
+        ))
+        {
+            if(instante < menorInicio)
+            {
+                menorInicio = instante;
+            }
+        }
+    }
+
+    return menorInicio;
+}
+
+double calcularDeltaCaminhao(
+    Instancia *inst,
+    int anterior,
+    int cliente,
+    int proximo
+)
+{
+    return
+        inst->tempoCaminhao[anterior][proximo]
+        - inst->tempoCaminhao[anterior][cliente]
+        - inst->tempoCaminhao[cliente][proximo];
+}
+
+double calcularDeltaMakespan(
+    double tempoCaminhaoAnterior,
+    double tempoCaminhaoNovo,
+    double *tempoDronesAnterior,
+    double *tempoDronesNovo,
+    int numDrones
+)
+{
+    double maiorDroneAnterior = 0.0;
+    double maiorDroneNovo = 0.0;
+
+    for(int i = 0; i < numDrones; i++)
+    {
+        if(tempoDronesAnterior[i] > maiorDroneAnterior)
+        {
+            maiorDroneAnterior = tempoDronesAnterior[i];
+        }
+
+        if(tempoDronesNovo[i] > maiorDroneNovo)
+        {
+            maiorDroneNovo = tempoDronesNovo[i];
+        }
+    }
+
+    double makespanAnterior = fmax(
+        tempoCaminhaoAnterior,
+        maiorDroneAnterior
+    );
+
+    double makespanNovo = fmax(
+        tempoCaminhaoNovo,
+        maiorDroneNovo
+    );
+
+    return makespanNovo - makespanAnterior;
+}
+
+
+
+void explorarBBTotal(
+    int *rotaInicial,
+    int posicao,
+    Solucao *solucao,
+    Instancia *inst,
+    double *tempoDrones,
+    Solucao *solucaoCopia
+)
+{
+    // Todos os clientes foram analisados
+    if(posicao == inst->n)
+    {
+        // Verificar se encontrou uma solução melhor
+
+        if(solucaoCopia->makespan < solucao->makespan)
+        {
+            // Copiar solução atual para melhor solução
+        }
+
+        return;
+    }
+
+    int cliente = rotaInicial[posicao];
+
+
+    // ==========================================
+    // OPÇÃO 1: MANTER CLIENTE NO CAMINHÃO
+    // ==========================================
+
+    explorarBBTotal(
+        rotaInicial,
+        posicao + 1,
+        solucao,
+        inst,
+        tempoDrones,
+        solucaoCopia
+    );
+
+
+    // ==========================================
+    // OPÇÃO 2: TRANSFERIR CLIENTE PARA DRONES
+    // ==========================================
+
+    if(!inst->clientes[cliente].elegivelDrone)
+        return;
+
+    for(
+        int j = inst->clientes[cliente].minDrones;
+        j <= inst->numDrones;
+        j++
+    )
+    {
+        // Verificar se essa quantidade de drones
+        // consegue atender o cliente
+
+        if(!isfinite(inst->tempoDrone[cliente][j]))
+            continue;
+
+
+        // Encontrar quando a missão poderá começar
+
+        double tempoInicio = encontrarInicioMissao(
+            tempoDrones,
+            inst->numDrones,
+            j
+        );
+
+        if(!isfinite(tempoInicio))
+            continue;
+
+
+        double tempoFim =
+            tempoInicio + inst->tempoDrone[cliente][j];
+
+
+        // ======================================
+        // SALVAR ESTADO ATUAL
+        // ======================================
+
+        // Guardar o vetor tempoDrones anterior
+
+        // Guardar o tempo anterior do caminhão
+
+        // Guardar a rota atual
+
+
+        // ======================================
+        // REALIZAR A ALTERAÇÃO
+        // ======================================
+
+        // Selecionar j drones disponíveis
+        // no instante tempoInicio
+
+        // Atualizar o tempo dos drones escolhidos:
+        // tempoDrones[z] = tempoFim
+
+        // Retirar cliente da rota do caminhão
+
+        // Calcular novo tempo do caminhão
+
+
+        // ======================================
+        // CALCULAR DIFERENÇA NO MAKESPAN
+        // ======================================
+
+        // delta = calcularDeltaMakespan(...)
+
+        // Atualizar makespan da solução parcial
+
+        // Registrar a missão em solucaoCopia
+
+
+        // ======================================
+        // EXPLORAR PRÓXIMA POSIÇÃO
+        // ======================================
+
+        explorarBBTotal(
+            rotaInicial,
+            posicao + 1,
+            solucao,
+            inst,
+            tempoDrones,
+            solucaoCopia
+        );
+
+
+        // ======================================
+        // DESFAZER ALTERAÇÕES
+        // ======================================
+
+        // Restaurar tempoDrones
+
+        // Restaurar a rota do caminhão
+
+        // Restaurar o tempo do caminhão
+
+        // Restaurar o makespan
+
+        // Remover a missão adicionada
+    }
+}
+
+double breachAndBoundTotal(
+    int *rotaInicial,
+    double valorInicial,
+    Solucao *solucao,
+    Instancia *inst,
+    double *tempoDrones,
+    Solucao *solucaoCopia
+)
+{
+    // Inicializar a melhor solução
+    // com a rota original do caminhão
+
+    solucao->makespan = valorInicial;
+
+    // Inicializar solucaoCopia com a mesma rota
+
+    // Inicializar tempoDrones
+
+    for(int i = 0; i < inst->numDrones; i++)
+    {
+        tempoDrones[i] = 0.0;
+    }
+
+    // Iniciar exploração
+
+    explorarBBTotal(
+        rotaInicial,
+        1,
+        solucao,
+        inst,
+        tempoDrones,
+        solucaoCopia
+    );
+
+    return solucao->makespan;
 }

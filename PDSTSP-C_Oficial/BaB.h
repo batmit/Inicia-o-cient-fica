@@ -11,6 +11,18 @@ typedef struct {
     int erroMemoria;
 } BB;
 
+typedef struct {
+    const Instancia *inst;
+
+    int *rotaInicial;
+    int *qtdDronesCliente;
+
+    double *tempoLivreDrone;
+
+    double melhorMakespan;
+
+} BBTotal;
+
 
 double branchAndBoundCaminhao(double **custo, int n, int *melhorRota);
 

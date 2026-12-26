@@ -5,9 +5,29 @@
 #include<stdbool.h>
 #include <stdlib.h>
 
-void construirMatrizCaminhao(Instancia *inst){
+
+
+void alocarInstancias(Instancia *inst){
 
     alocarMatrizCaminhao(inst);
+    alocarTempoDrone(inst);
+
+}
+
+void alocarSolucao(Instancia *inst, Solucao *solucao){
+
+    solucao->missao = malloc(inst->n * sizeof(Missao));
+
+}
+
+void liberarSolucao(Solucao *solucao){
+
+    free(solucao->missao);
+
+}
+
+void construirMatrizCaminhao(Instancia *inst){
+
     //No PDSTSP-C o caminhão utiliza distância manhathan
     //A distância dos drones é sim euclidiana
     for (int i = 0; i < inst->n; i++) {

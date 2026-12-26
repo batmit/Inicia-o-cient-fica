@@ -16,6 +16,8 @@ typedef struct Cliente {
     int minDrones;
 }Cliente;
 
+
+
 typedef struct Instancia
 {
     int n;
@@ -56,13 +58,20 @@ typedef struct MissaoDrone {
     double tempoFim;
 }MissaoDrone;
 
-typedef struct Solucao {
-    RotaCaminhao caminhao;
+typedef struct Missao{
 
-    int numMissoes;
-    MissaoDrone *missoesDrone;
+    int n;
+
+    bool drone;
+
+} Missao;
+
+typedef struct Solucao {
+
+    Missao *missao;
 
     double makespan;
+
 }Solucao;
 
 

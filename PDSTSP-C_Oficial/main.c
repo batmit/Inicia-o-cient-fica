@@ -8,10 +8,12 @@
 int main(void)
 {
     Instancia inst;
-
+    Solucao solucao;
 
 
     lerInstancia("18-r-e.txt", &inst);
+
+    alocarInstancias(&inst);
 
     construirMatrizCaminhao(&inst);
 
@@ -26,9 +28,14 @@ int main(void)
         melhorRota
     );
 
-    printf("\nMelhor distancia: %.2lf\n",
-           melhorDistancia);
+    alocarSolucao(solucao);
+    double *tempoDrones = malloc(inst.numDrones * sizeof(double));
 
+
+    printf("\nMelhor distancia: %.2lf\n",melhorDistancia);
+
+    
+    liberarSolucao(solucao);
     free(melhorRota);
     liberarInstancia(&inst);
 

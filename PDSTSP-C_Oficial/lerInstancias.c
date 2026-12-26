@@ -280,7 +280,6 @@ void imprimirInstancia(const Instancia *inst)
 int lerTemposDrone(const char *nomeArquivo, Instancia *inst)
 {
 
-    alocarTempoDrone(inst);
     FILE *arquivo = fopen(nomeArquivo, "r");
 
     if (arquivo == NULL)
